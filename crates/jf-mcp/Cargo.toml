@@ -1,0 +1,25 @@
+[package]
+name = "jf-mcp"
+description = "MCP server (stdio) exposing read-only JFrog Artifactory tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "jf-mcp"
+path = "src/main.rs"
+
+[dependencies]
+jf-core = { workspace = true, features = ["schema"] }
+rmcp.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints.clippy]
+print_stdout = "deny"

@@ -1,0 +1,27 @@
+[package]
+name = "jf-core"
+description = "Read-only JFrog Artifactory client: config, guard, services. No MCP or CLI types."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+# Derive schemars::JsonSchema on output models so adapters can publish output schemas.
+schema = ["dep:schemars"]
+
+[dependencies]
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+schemars = { workspace = true, optional = true }
+thiserror.workspace = true
+semver.workspace = true
+percent-encoding.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+wiremock.workspace = true

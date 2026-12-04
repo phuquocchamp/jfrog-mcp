@@ -1,0 +1,29 @@
+[workspace]
+resolver = "3"
+members = ["crates/jf-core", "crates/jf-mcp"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/phuquocchamp/jfrog-mcp"
+
+[workspace.dependencies]
+jf-core = { path = "crates/jf-core" }
+rmcp = { version = "3.12", default-features = false, features = ["server", "macros", "transport-io"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+schemars = "1"
+thiserror = "2"
+semver = "1"
+percent-encoding = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+wiremock = "0.6"
+
+[profile.release]
+strip = true
+lto = "thin"

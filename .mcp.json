@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "jfrog": {
+      "type": "stdio",
+      "command": "jf-mcp",
+      "args": [],
+      "env": {
+        "JFROG_URL": "${JFROG_URL}",
+        "JFROG_ACCESS_TOKEN": "${JFROG_ACCESS_TOKEN}",
+        "JFROG_ALLOWED_REPOS": "${JFROG_ALLOWED_REPOS}"
+      }
+    }
+  }
+}
