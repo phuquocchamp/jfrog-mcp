@@ -1,5 +1,5 @@
 [package]
-name = "jf-core"
+name = "jfrog-core"
 description = "Read-only JFrog Artifactory client: config, guard, services. No MCP or CLI types."
 version.workspace = true
 edition.workspace = true

@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use jf_core::Core;
+use jfrog_core::Core;
 use rmcp::{ServerHandler, handler::server::router::tool::ToolRouter, tool_handler};
 
 #[derive(Clone)]
@@ -20,7 +20,7 @@ impl JfServer {
 
 #[tool_handler(
     router = self.tool_router,
-    name = "jf-mcp",
+    name = "jfrog-mcp",
     instructions = "Read-only access to a JFrog Artifactory instance. Only the repositories in the server allowlist (JFROG_ALLOWED_REPOS) are reachable; when a repository is refused, say so and \
 that the user can add it to the allowlist, and do not offer commands that work around it. \
 To get the newest release of a product, call get_latest_version with the folder that holds one sub-folder per version; \

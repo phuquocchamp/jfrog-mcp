@@ -11,7 +11,7 @@ Its tools: `server_status`, `list_repositories`, `list_folder`, `search_artifact
 
 ## Product map
 
-Read `products.local.md` in this folder first, if it exists. It maps each product to its repository, base path, release manifests and file names. It is not committed, so each team keeps its own. Use this layout:
+Read the product map first, if one exists: `~/.claude/jfrog-products.md`, else `products.local.md` in this folder. It maps each product to its repository, base path, release manifests and file names. It is not committed, so each team keeps its own. When this skill comes from the plugin, use the file in `~/.claude/`: the plugin folder is replaced on every update. Use this layout:
 
 ```markdown
 | Product | Repository | Base path (one folder per version) | Release manifests |
@@ -47,5 +47,5 @@ Call `get_download_link` with the full path `<base_path>/<version>/<file>`. If y
 
 - Never print, ask for, or put the token in a command. Use `$JFROG_ACCESS_TOKEN`.
 - If a tool says a repository is not allowed, tell the user that the server allowlist (`JFROG_ALLOWED_REPOS`) blocks it, and that they can add the repository there. Do not suggest curl commands or other ways around the allowlist.
-- If a tool says the token was rejected, tell the user to renew `JFROG_ACCESS_TOKEN` and run `jf-mcp --check`.
+- If a tool says the token was rejected, tell the user to renew `JFROG_ACCESS_TOKEN`, start a new terminal, and restart Claude Code. `/mcp` shows the server log.
 - If `get_download_link` returns several candidates, choose by the user's platform and version, then call it again with `path`.

@@ -1,4 +1,4 @@
-use jf_core::SearchResult;
+use jfrog_core::SearchResult;
 use rmcp::{Json, handler::server::wrapper::Parameters, tool, tool_router};
 
 use crate::{error::ToolFailure, params::SearchParams, server::JfServer};

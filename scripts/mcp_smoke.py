@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""End-to-end smoke test: drive jf-mcp over stdio with raw JSON-RPC.
+"""End-to-end smoke test: drive jfrog-mcp over stdio with raw JSON-RPC.
 
-Usage: python3 scripts/mcp_smoke.py [jf-mcp binary, default: jf-mcp on PATH]
+Usage: python3 scripts/mcp_smoke.py [jfrog-mcp binary, default: jfrog-mcp on PATH]
 Needs JFROG_* in the environment, plus:
   JF_SMOKE_BASE     folder with one sub-folder per version, e.g. com/example/myapp
   JF_SMOKE_PATTERN  file pattern that matches several versions, e.g. myapp-*-x64.zip
@@ -9,7 +9,7 @@ Read-only. Prints a summary; exit 1 on failure.
 """
 import json, os, subprocess, sys
 
-BIN = sys.argv[1] if len(sys.argv) > 1 else "jf-mcp"
+BIN = sys.argv[1] if len(sys.argv) > 1 else "jfrog-mcp"
 REPO = os.environ.get("JFROG_ALLOWED_REPOS", "").split(",")[0].strip()
 BASE = os.environ["JF_SMOKE_BASE"]
 PATTERN = os.environ["JF_SMOKE_PATTERN"]
@@ -46,7 +46,7 @@ def call(name, args):
 
 init = rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "smoke", "version": "0"}})
 info = init["result"]["serverInfo"]
-check("initialize", info["name"] == "jf-mcp", f"{info['name']} {info.get('version')}, protocol {init['result']['protocolVersion']}")
+check("initialize", info["name"] == "jfrog-mcp", f"{info['name']} {info.get('version')}, protocol {init['result']['protocolVersion']}")
 send({"jsonrpc": "2.0", "method": "notifications/initialized"})
 
 tools = rpc("tools/list")["result"]["tools"]

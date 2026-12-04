@@ -1,4 +1,4 @@
-use jf_core::{FolderListing, RepoList, ServerStatus};
+use jfrog_core::{FolderListing, RepoList, ServerStatus};
 use rmcp::{Json, handler::server::wrapper::Parameters, tool, tool_router};
 
 use crate::{

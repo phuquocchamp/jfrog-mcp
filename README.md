@@ -1,12 +1,12 @@
 # jfrog-mcp: read-only JFrog Artifactory for AI agents
 
-Ask Claude "latest Windows x64 build of *product*" and get the version, a verified download URL, its size and sha256, and a ready `curl` command. `jfrog-mcp` is a Rust [MCP](https://modelcontextprotocol.io) server (`jf-mcp`) plus a Claude skill (`jfrog-artifacts`) that give AI agents safe, read-only access to a JFrog Artifactory instance.
+Ask Claude "latest Windows x64 build of *product*" and get the version, a verified download URL, its size and sha256, and a ready `curl` command. `jfrog-mcp` is a Rust [MCP](https://modelcontextprotocol.io) server (`jfrog-mcp`) plus a Claude skill (`jfrog-artifacts`) that give AI agents safe, read-only access to a JFrog Artifactory instance.
 
 - **Read-only.** The server sends only `GET` requests. Every tool carries the `readOnlyHint` annotation.
 - **Scoped.** Only repositories in `JFROG_ALLOWED_REPOS` are reachable. Paths with `..` are rejected before any request is sent.
 - **Correct "latest".** The server reads the published release manifest (`latest.json`, `latest-rc.json`) first. Without one, it sorts version folders by semver, so `rc.23` sorts after `rc.9`.
 - **Verified links.** Each link comes with size and sha256 from Artifactory. A ready `curl` command reads `$JFROG_ACCESS_TOKEN`, so the token never appears in output or logs.
-- **No ports, no daemon.** Claude Code starts `jf-mcp` as a child process and talks to it over stdio. The server exits when the session ends.
+- **No ports, no daemon.** Claude Code starts `jfrog-mcp` as a child process and talks to it over stdio. The server exits when the session ends.
 
 ## How it works
 
@@ -14,42 +14,30 @@ Ask Claude "latest Windows x64 build of *product*" and get the version, a verifi
 flowchart LR
     U([You]) -->|question| C[Claude Code]
     S["skill: jfrog-artifacts<br/>product → repo/path,<br/>which tools to call"] -.->|guides| C
-    C <-->|"JSON-RPC over stdio"| M["jf-mcp<br/>rmcp 3.x, 6 tools"]
-    M -->|calls| K["jf-core<br/>config · allowlist · semver"]
+    C <-->|"JSON-RPC over stdio"| M["jfrog-mcp<br/>rmcp 3.x, 6 tools"]
+    M -->|calls| K["jfrog-core<br/>config · allowlist · semver"]
     K -->|"HTTPS GET + Bearer"| A[(Artifactory REST API)]
 ```
 
 | Part | Role |
 |---|---|
 | `skills/jfrog-artifacts/` | Maps product names to repository and path, and says which tools to call in which order |
-| `crates/jf-mcp/` | Thin MCP adapter: tool definitions, input and output schemas, error mapping. Logs go to stderr only, because stdout carries JSON-RPC |
-| `crates/jf-core/` | All JFrog logic: env config, allowlist and path guard, REST client, semver ordering, services. It has no MCP dependency, so a CLI can reuse it |
+| `crates/jfrog-mcp/` | Thin MCP adapter: tool definitions, input and output schemas, error mapping. Logs go to stderr only, because stdout carries JSON-RPC |
+| `crates/jfrog-core/` | All JFrog logic: env config, allowlist and path guard, REST client, semver ordering, services. It has no MCP dependency, so a CLI can reuse it |
 
 A call to `get_latest_version` runs through these steps:
 
 1. Claude sends `tools/call`.
-2. `jf-mcp` parses and validates the parameters.
-3. `jf-core` checks the allowlist.
-4. `jf-core` reads `latest.json`.
+2. `jfrog-mcp` parses and validates the parameters.
+3. `jfrog-core` checks the allowlist.
+4. `jfrog-core` reads `latest.json`.
 5. The server returns structured JSON with URL, size and sha256 for each file.
 
 ## Quick start
 
-You need a Rust toolchain (`rustup`), [Claude Code](https://docs.claude.com/en/docs/claude-code), and an Artifactory access token with read permission.
+You need [Claude Code](https://code.claude.com) and an Artifactory access token with read permission. You do not need to clone this repository or install Rust.
 
-1. Clone the repository:
-
-   ```sh
-   git clone https://github.com/phuquocchamp/jfrog-mcp.git && cd jfrog-mcp
-   ```
-
-2. Install the server binary:
-
-   ```sh
-   cargo install --path crates/jf-mcp     # → ~/.cargo/bin/jf-mcp
-   ```
-
-3. Set your settings, e.g. in `~/.zshrc.local`, then open a new terminal:
+1. Set your settings, e.g. in `~/.zshrc.local`, then open a new terminal:
 
    ```sh
    export JFROG_URL=https://artifacts.example.com
@@ -57,24 +45,49 @@ You need a Rust toolchain (`rustup`), [Claude Code](https://docs.claude.com/en/d
    export JFROG_ALLOWED_REPOS=my-generic-local
    ```
 
-4. Check the settings and the token:
+   The `curl` commands the skill gives you read `$JFROG_ACCESS_TOKEN` too, so keep it in your shell.
+
+2. Install the Claude Code plugin. It brings the `jfrog` server and the `jfrog-artifacts` skill:
 
    ```sh
-   jf-mcp --check
-   # ok: https://artifacts.example.com/ (Artifactory 7.x), allowed repos: my-generic-local
+   claude plugin marketplace add phuquocchamp/jfrog-mcp
+   claude plugin install jfrog-mcp@jfrog-mcp --scope user    # or --scope project
    ```
 
-5. Open Claude Code in this folder and approve the `jfrog` server when it asks:
+   Inside a session, `/plugin install jfrog-mcp --marketplace phuquocchamp/jfrog-mcp` does both steps (Claude Code 2.1.275 or later).
 
-   ```sh
-   claude
-   ```
+3. Optional: put your product map in `~/.claude/jfrog-products.md`. The layout is in [`SKILL.md`](skills/jfrog-artifacts/SKILL.md).
 
-   `claude mcp list` should now show `jfrog: jf-mcp - ✔ Connected`. Until you approve it, it shows `⏸ Pending approval`.
+4. Start `claude` from a terminal that has `JFROG_*` set. `claude mcp list` should show `plugin:jfrog-mcp:jfrog: … ✔ Connected`. Then ask normally, for example "latest Windows x64 download link for *product*".
 
-6. Ask normally, for example "latest Windows x64 download link for *product*". The skill tells Claude which tools to call.
+The first start downloads the server binary that matches the plugin version from [GitHub Releases](https://github.com/phuquocchamp/jfrog-mcp/releases), checks its sha256, and caches it in `~/.cache/jfrog-mcp/<version>/`. This takes a few seconds once. To update, run `claude plugin update jfrog-mcp@jfrog-mcp`: a new plugin version fetches its matching binary.
 
-The rest of this file explains each step in detail.
+If the server does not connect, look at its log in `/mcp`. Token or settings problems show there, for example `token rejected`.
+
+### How the plugin starts the server
+
+The plugin runs [`launcher/jfrog-mcp-launch`](launcher/jfrog-mcp-launch), a POSIX shell script, in this order:
+
+1. `$JFROG_MCP_BIN`, if set. Use this to run your own build.
+2. The cached release binary for this plugin version, downloading it first if it is missing. Builds exist for macOS (arm64, x64) and Linux (x64, arm64, static musl).
+3. `jfrog-mcp` on `PATH`, only if the download fails or there is no build for the platform.
+
+Settings come from your environment through `${...}` expansion in [`plugin.json`](.claude-plugin/plugin.json). A missing `${VAR}` shows as `Missing environment variables` in `claude mcp list`. No secret is stored in the plugin.
+
+**Windows:** Claude Code cannot run the shell launcher there. Download `jfrog-mcp-x86_64-pc-windows-msvc.exe` from the release, and register it with `claude mcp add` (see "Without the plugin" below). Then install the skill: copy `skills/jfrog-artifacts/` into `~/.claude/skills/`.
+
+### Without the plugin
+
+Install the binary yourself, either from a release asset or from source with Rust (`rustup`):
+
+```sh
+cargo install --git https://github.com/phuquocchamp/jfrog-mcp jfrog-mcp   # → ~/.cargo/bin/jfrog-mcp
+jfrog-mcp --check
+# ok: https://artifacts.example.com/ (Artifactory 7.x), allowed repos: my-generic-local
+claude mcp add --scope user jfrog \
+  -e 'JFROG_URL=${JFROG_URL}' -e 'JFROG_ACCESS_TOKEN=${JFROG_ACCESS_TOKEN}' \
+  -e 'JFROG_ALLOWED_REPOS=${JFROG_ALLOWED_REPOS}' -- jfrog-mcp
+```
 
 ## Environment variables
 
@@ -85,38 +98,28 @@ The rest of this file explains each step in detail.
 | `JFROG_ALLOWED_REPOS` | yes | | Comma-separated repository keys; empty means the server refuses to start |
 | `JFROG_TIMEOUT_SECS` | no | `15` | HTTP timeout per request |
 | `JFROG_MAX_RESULTS` | no | `50` | Default result limit for listings and searches |
-| `RUST_LOG` | no | `jf_mcp=info,jf_core=info` | Log filter; logs go to stderr |
+| `RUST_LOG` | no | `jfrog_mcp=info,jfrog_core=info` | Log filter; logs go to stderr |
+| `JFROG_MCP_BIN` | no | | Plugin only: run this binary instead of the release download |
 
-After changing code, run `cargo install --path crates/jf-mcp` again to update the binary.
+## Develop
 
-## Register the server
-
-### Claude Code
-
-`.mcp.json` in this folder registers the `jfrog` server. The binary is called by name, and the settings come from your environment through `${...}` expansion:
-
-```json
-{
-  "mcpServers": {
-    "jfrog": {
-      "type": "stdio",
-      "command": "jf-mcp",
-      "env": {
-        "JFROG_URL": "${JFROG_URL}",
-        "JFROG_ACCESS_TOKEN": "${JFROG_ACCESS_TOKEN}",
-        "JFROG_ALLOWED_REPOS": "${JFROG_ALLOWED_REPOS}"
-      }
-    }
-  }
-}
+```sh
+git clone https://github.com/phuquocchamp/jfrog-mcp.git && cd jfrog-mcp
+cargo build --release
+JFROG_MCP_BIN=$PWD/target/release/jfrog-mcp claude --plugin-dir .   # load this checkout as the plugin
 ```
 
-- Claude Code replaces `${VAR}` with the value from its own environment, so start `claude` from a terminal that has `JFROG_*` set.
-- A missing `${VAR}` shows as `Missing environment variables` in `claude mcp list`. `${VAR:-default}` falls back to the default.
-- No secret is stored in the file, so it is safe to commit.
-- Approve `jfrog` once when `claude` asks. Then check it with `claude mcp list`.
-- The skill is linked at `.claude/skills/jfrog-artifacts`. Put your own product map (product → repository, base path, file names) in `skills/jfrog-artifacts/products.local.md`. The skill reads it, and git ignores it. `SKILL.md` shows the layout.
-- To use the server in every project, run `claude mcp add --scope user jfrog -- jf-mcp` and link the skill into `~/.claude/skills/`.
+`--plugin-dir .` loads the server and skill from this folder for one session. Put a local product map in `skills/jfrog-artifacts/products.local.md`; git ignores it.
+
+### Release
+
+1. Set the same version in `Cargo.toml` (`[workspace.package]`) and `.claude-plugin/plugin.json`, and commit.
+2. Tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
+3. [`release.yml`](.github/workflows/release.yml) checks that the versions match the tag, runs the tests, builds every target, and publishes `jfrog-mcp-<target>[.exe]` with a `.sha256` for each.
+
+Users get the new binary when they update the plugin. Push the tag before users update: until the release exists, the launcher falls back to `jfrog-mcp` on `PATH`.
+
+## Other clients
 
 ### Claude Desktop / Cursor
 
@@ -126,7 +129,7 @@ Apps opened from the Dock do not read `~/.zshrc.local`, so `${...}` has nothing 
 {
   "mcpServers": {
     "jfrog": {
-      "command": "/Users/YOU/.cargo/bin/jf-mcp",
+      "command": "/Users/YOU/.cargo/bin/jfrog-mcp",
       "env": {
         "JFROG_URL": "https://artifacts.example.com",
         "JFROG_ACCESS_TOKEN": "YOUR_TOKEN",
@@ -159,7 +162,7 @@ cargo test --workspace                                         # unit + mock-HTT
 
 # Live, read-only. Point them at a folder with one sub-folder per version:
 export JF_TEST_BASE=com/example/myapp JF_TEST_PATTERN='myapp-*-x64.zip'
-cargo test -p jf-core --test api -- --ignored --nocapture
+cargo test -p jfrog-core --test api -- --ignored --nocapture
 JF_SMOKE_BASE=$JF_TEST_BASE JF_SMOKE_PATTERN=$JF_TEST_PATTERN \
-  python3 scripts/mcp_smoke.py jf-mcp                          # end-to-end over stdio
+  python3 scripts/mcp_smoke.py jfrog-mcp                          # end-to-end over stdio
 ```

@@ -1,5 +1,5 @@
 [package]
-name = "jf-mcp"
+name = "jfrog-mcp"
 description = "MCP server (stdio) exposing read-only JFrog Artifactory tools"
 version.workspace = true
 edition.workspace = true
@@ -8,11 +8,11 @@ license.workspace = true
 repository.workspace = true
 
 [[bin]]
-name = "jf-mcp"
+name = "jfrog-mcp"
 path = "src/main.rs"
 
 [dependencies]
-jf-core = { workspace = true, features = ["schema"] }
+jfrog-core = { workspace = true, features = ["schema"] }
 rmcp.workspace = true
 tokio.workspace = true
 serde.workspace = true

@@ -1,0 +1,12 @@
+{
+  "name": "jfrog-mcp",
+  "description": "Marketplace for the jfrog-mcp plugin",
+  "owner": { "name": "phuquocchamp" },
+  "plugins": [
+    {
+      "name": "jfrog-mcp",
+      "source": "./",
+      "description": "Read-only JFrog Artifactory MCP server and skill"
+    }
+  ]
+}

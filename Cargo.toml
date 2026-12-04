@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/jf-core", "crates/jf-mcp"]
+members = ["crates/jfrog-core", "crates/jfrog-mcp"]
 
 [workspace.package]
 version = "0.1.0"
@@ -10,7 +10,7 @@ license = "MIT"
 repository = "https://github.com/phuquocchamp/jfrog-mcp"
 
 [workspace.dependencies]
-jf-core = { path = "crates/jf-core" }
+jfrog-core = { path = "crates/jfrog-core" }
 rmcp = { version = "3.12", default-features = false, features = ["server", "macros", "transport-io"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }

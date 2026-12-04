@@ -1,6 +1,6 @@
 //! Map core errors onto MCP results.
 
-use jf_core::CoreError;
+use jfrog_core::CoreError;
 use rmcp::{
     ErrorData,
     handler::server::tool::IntoCallToolResult,

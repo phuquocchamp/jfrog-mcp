@@ -1,6 +1,6 @@
 //! Integration tests against a mock Artifactory (response shapes copied from 7.173.21).
 
-use jf_core::{Config, Core, CoreError, VersionSource};
+use jfrog_core::{Config, Core, CoreError, VersionSource};
 use serde_json::json;
 use wiremock::{
     Mock, MockServer, ResponseTemplate,
@@ -305,7 +305,7 @@ async fn file_info_on_folder_is_rejected() {
 /// Read-only checks against the real instance from the OS environment.
 /// Needs JFROG_* plus JF_TEST_BASE (folder with one sub-folder per version)
 /// and JF_TEST_PATTERN (file pattern, e.g. "myapp-*-x64.zip").
-/// Run with: cargo test -p jf-core --test api -- --ignored --nocapture
+/// Run with: cargo test -p jfrog-core --test api -- --ignored --nocapture
 #[tokio::test]
 #[ignore = "needs JFROG_* env and network"]
 async fn live_instance() {

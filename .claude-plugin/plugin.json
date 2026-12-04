@@ -1,0 +1,30 @@
+{
+  "name": "jfrog-mcp",
+  "version": "0.1.0",
+  "description": "Read-only JFrog Artifactory for Claude: latest builds, download links, sizes and sha256 through the jfrog-mcp server and the jfrog-artifacts skill",
+  "author": {
+    "name": "phuquocchamp"
+  },
+  "homepage": "https://github.com/phuquocchamp/jfrog-mcp",
+  "repository": "https://github.com/phuquocchamp/jfrog-mcp",
+  "license": "MIT",
+  "keywords": [
+    "jfrog",
+    "artifactory",
+    "mcp",
+    "downloads",
+    "releases"
+  ],
+  "mcpServers": {
+    "jfrog": {
+      "type": "stdio",
+      "command": "${CLAUDE_PLUGIN_ROOT}/launcher/jfrog-mcp-launch",
+      "args": [],
+      "env": {
+        "JFROG_URL": "${JFROG_URL}",
+        "JFROG_ACCESS_TOKEN": "${JFROG_ACCESS_TOKEN}",
+        "JFROG_ALLOWED_REPOS": "${JFROG_ALLOWED_REPOS}"
+      }
+    }
+  }
+}

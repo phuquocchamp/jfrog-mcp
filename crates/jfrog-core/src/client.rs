@@ -16,7 +16,7 @@ impl JfClient {
     pub fn new(cfg: &Config) -> Result<Self, CoreError> {
         let http = Client::builder()
             .timeout(cfg.timeout)
-            .user_agent(concat!("jf-core/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("jfrog-core/", env!("CARGO_PKG_VERSION")))
             .build()
             .map_err(|e| CoreError::Config(format!("cannot build HTTP client: {e}")))?;
         Ok(Self {

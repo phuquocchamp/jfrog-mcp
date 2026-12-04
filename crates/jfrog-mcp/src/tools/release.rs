@@ -1,4 +1,4 @@
-use jf_core::{DownloadLink, LatestVersion};
+use jfrog_core::{DownloadLink, LatestVersion};
 use rmcp::{Json, handler::server::wrapper::Parameters, tool, tool_router};
 
 use crate::{
