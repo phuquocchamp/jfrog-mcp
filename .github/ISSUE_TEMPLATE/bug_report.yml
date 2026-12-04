@@ -1,0 +1,53 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste access tokens, internal hostnames or full download URLs. For a security problem, follow SECURITY.md instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked or ran, what you expected, and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Ask Claude "latest Linux build of myapp"
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Server log or error
+      description: From `/mcp` in Claude Code, or the tool error. Remove secrets.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: jfrog-mcp version
+      placeholder: "0.1.0 (jfrog-mcp --version, or the plugin version in /plugin)"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you installed it
+      options:
+        - Claude Code plugin
+        - cargo install
+        - Release binary
+        - Built from a clone
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS, Claude Code version, Artifactory version
+      placeholder: "macOS 15 arm64, Claude Code 2.1.300, Artifactory 7.90"

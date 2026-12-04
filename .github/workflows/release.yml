@@ -14,7 +14,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Tag, Cargo and plugin versions match
         run: |
           tag="${GITHUB_REF_NAME#v}"
@@ -37,7 +37,7 @@ jobs:
           - { target: x86_64-pc-windows-msvc,     os: windows-latest,   ext: .exe }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - if: matrix.musl
         run: sudo apt-get update && sudo apt-get install -y musl-tools
       - run: rustup target add ${{ matrix.target }}
@@ -48,7 +48,7 @@ jobs:
           mkdir dist
           cp "target/${{ matrix.target }}/release/jfrog-mcp${{ matrix.ext }}" \
              "dist/jfrog-mcp-${{ matrix.target }}${{ matrix.ext }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: jfrog-mcp-${{ matrix.target }}
           path: dist/*
@@ -58,7 +58,7 @@ jobs:
     if: ${{ !cancelled() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           path: dist
           merge-multiple: true

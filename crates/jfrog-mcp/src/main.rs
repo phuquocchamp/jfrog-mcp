@@ -60,7 +60,9 @@ async fn main() -> ExitCode {
         Ok(c) => Arc::new(c),
         Err(e) => {
             tracing::error!("{e}");
-            eprintln!("jfrog-mcp: {e}\nRun `jfrog-mcp --help` for the required environment variables.");
+            eprintln!(
+                "jfrog-mcp: {e}\nRun `jfrog-mcp --help` for the required environment variables."
+            );
             return ExitCode::FAILURE;
         }
     };
