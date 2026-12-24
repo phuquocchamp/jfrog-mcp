@@ -1,6 +1,6 @@
 {
   "name": "jfrog-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read-only JFrog Artifactory for Claude: latest builds, download links, sizes and sha256 through the jfrog-mcp server and the jfrog-artifacts skill",
   "author": {
     "name": "phuquocchamp"
